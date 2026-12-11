@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rantau UK — Malaysian Diaspora Network UK</title>
+<meta name="description" content="Rantau UK connects Malaysians living in Britain: 42 associations, 7 regional chapters, a welfare helpline, arrival buddies and Festival Rantau — the biggest Malaysian festival in Europe." />
+<meta name="theme-color" content="#0B1033" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://moyinade2009.github.io/RANTAUUK/" />
+
+<!-- Share cards (Open Graph + X) -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Rantau UK" />
+<meta property="og:locale" content="en_GB" />
+<meta property="og:url" content="https://moyinade2009.github.io/RANTAUUK/" />
+<meta property="og:title" content="Rantau UK — Malaysian Diaspora Network UK" />
+<meta property="og:description" content="Rantau UK connects Malaysians living in Britain: 42 associations, 7 regional chapters, a welfare helpline, arrival buddies and Festival Rantau — the biggest Malaysian festival in Europe." />
+<meta property="og:image" content="https://moyinade2009.github.io/RANTAUUK/assets/festival-day.jpg" />
+<meta property="og:image:width" content="1392" />
+<meta property="og:image:height" content="752" />
+<meta property="og:image:alt" content="Pasar malam stalls and hanging lights at a summer Malaysian festival in London" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Rantau UK — Malaysian Diaspora Network UK" />
+<meta name="twitter:description" content="Malaysians in Britain: 42 associations, 7 chapters, a welfare helpline and Festival Rantau." />
+<meta name="twitter:image" content="https://moyinade2009.github.io/RANTAUUK/assets/festival-day.jpg" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1033'/%3E%3Cpath d='M16 6l7 9-7 11-7-11z' fill='%23F5C400'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- Rantau UK "kite storm" intro: paste right after <body>. Replaces kite-intro. -->
+<style>
+#storm{position:fixed;inset:0;z-index:9999;background:#0B1033;transition:opacity .9s,transform .9s;touch-action:none;cursor:pointer}
+#storm.gone{opacity:0;transform:scale(2.5);pointer-events:none}
+#storm canvas{position:absolute;inset:0;width:100%;height:100%}
+#storm button{position:absolute;left:5%;right:5%;bottom:10%;border:0;background:none;color:#fff;font:800 clamp(1.4rem,5vw,3rem) system-ui,sans-serif;text-shadow:0 0 20px #0B1033;cursor:pointer}
+</style>
+
+<div id="storm"><canvas aria-hidden="true"></canvas><button type="button">Tap to start the storm</button></div>
+
+<script>
+(function () {
+  const box = document.getElementById('storm');
+  if (location.hash) { box.remove(); return; }
+  const cv = box.querySelector('canvas'), c = cv.getContext('2d');
+  const btn = box.querySelector('button'), root = document.documentElement;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const colors = ['#ffd36b', '#ff6b5e', '#7b4dff', '#38e1c6', '#ff5fb0'];
+  const kites = Array.from({ length: 70 }, (_, i) => ({
+    a: i * 2.4, d: i / 70, color: colors[i % colors.length]
+  }));
+  let w, h, started = 0, startY = 0, frame;
+  root.style.overflow = 'hidden';
+
+  function size() { w = cv.width = innerWidth; h = cv.height = innerHeight; }
+  addEventListener('resize', size); size();
+
+  function draw(now) {
+    const t = calm ? 3000 : now;
+    const power = started ? (calm ? 1 : Math.min((now - started) / 1500, 1)) : 0;
+    c.fillStyle = 'rgba(11,16,51,.3)';
+    c.fillRect(0, 0, w, h);
+
+    const r = Math.min(w, h) * (.22 + Math.sin(t / 600) * .02 + power * .2);
+    const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, r);
+    g.addColorStop(0, '#ffd36bcc'); g.addColorStop(.5, '#ff6b5e66'); g.addColorStop(1, '#7b4dff00');
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+
+    if (power) kites.forEach(k => {
+      const p = (k.d + t / 5000) % 1;               // 0 = centre, 1 = edge
+      const dist = p * p * Math.hypot(w, h) * .6 * power;
+      const angle = k.a + t / 1800 + p * 4;
+      const s = 4 + p * 45;
+      c.save();
+      c.translate(w / 2 + Math.cos(angle) * dist, h / 2 + Math.sin(angle) * dist);
+      c.rotate(angle + Math.PI / 2 + Math.sin(t / 200 + k.a) * .3);
+      c.fillStyle = c.strokeStyle = k.color;
+      c.beginPath();
+      c.moveTo(0, -s); c.lineTo(s * .75, -s * .1); c.lineTo(0, s); c.lineTo(-s * .75, -s * .1);
+      c.fill();
+      c.beginPath(); c.moveTo(0, s);
+      c.quadraticCurveTo(Math.sin(t / 120 + k.a) * s, s * 1.8, 0, s * 2.6);
+      c.stroke();
+      c.restore();
+    });
+    if (!calm) frame = requestAnimationFrame(draw);
+  }
+  frame = requestAnimationFrame(draw);
+
+  function start() {
+    if (started) return;
+    started = performance.now();
+    btn.textContent = 'Scroll to fly in';
+    if (calm) draw(started);
+  }
+  function enter() {
+    if (!started) return;
+    box.classList.add('gone');
+    root.style.overflow = '';
+    setTimeout(() => { cancelAnimationFrame(frame); box.remove(); removeEventListener('keydown', key); }, 1000);
+  }
+  function key(e) {
+    if (started && ['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); enter(); }
+  }
+  box.addEventListener('click', start);
+  box.addEventListener('wheel', e => { if (e.deltaY > 0) enter(); });
+  box.addEventListener('touchstart', e => startY = e.touches[0].clientY);
+  box.addEventListener('touchmove', e => { if (startY - e.touches[0].clientY > 30) enter(); });
+  addEventListener('keydown', key);
+})();
+</script>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="demo-bar">
+  <span class="demo-dot" aria-hidden="true"></span>
+  Demo content — fictional organisation
+</div>
+
+<header class="site-header" id="header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="Rantau UK home">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 4 41 22 24 44 7 22Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M24 4v40M7 22h34" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+        <path d="M24 12c4 6 4 14 0 22-4-8-4-16 0-22Z" fill="currentColor" opacity=".9"/>
+      </svg>
+      <span class="brand-text">Rantau<span>UK</span></span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#about">About</a>
+      <a href="#history">History</a>
+      <a href="#vision">Vision</a>
+      <a href="#committee">Committee</a>
+      <a href="#festival">Festival</a>
+      <a href="#involved">Get involved</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn-primary btn-sm" href="#tickets">Get tickets</a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="drawer" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="drawer" hidden>
+  <nav class="drawer-nav" aria-label="Mobile">
+    <a href="#about">About</a>
+    <a href="#history">History</a>
+    <a href="#vision">Vision</a>
+    <a href="#committee">Committee</a>
+    <a href="#festival">Festival</a>
+    <a href="#involved">Get involved</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="drawer-foot">
+    <a class="btn btn-primary" href="#tickets">Get Festival Rantau tickets</a>
+    <p>Far from home, close at heart.</p>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="batik" aria-hidden="true"></div>
+
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span>Malaysian Diaspora Network UK · since 1998</p>
+
+        <h1>Far from home,<br /><span class="mark">close at heart.</span></h1>
+
+        <p class="hero-sub">
+          To <em>merantau</em> is to leave home and find your way in the world.
+          Rantau UK is the volunteer network for the tens of thousands of
+          <em>anak rantau</em> who did it — in Britain.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#tickets">
+            Get Festival Rantau tickets
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#join">Join Rantau UK — it's free</a>
+        </div>
+
+        <p class="hero-note">7 regional chapters · 42 associations · 100% volunteer-run</p>
+      </div>
+
+      <div class="hero-art">
+        <div class="hero-frame">
+          <img src="assets/festival-day.jpg" alt="A crowd at an outdoor Malaysian food festival in a London park" width="1392" height="752" />
+          <span class="hero-frame-label">Riverside Fields · London</span>
+        </div>
+
+        <div class="float-card float-card--event">
+          <span class="fc-kicker">Next up</span>
+          <strong>Festival Rantau 2027</strong>
+          <span>Sat 12 – Sun 13 June</span>
+        </div>
+
+        <div class="float-card float-card--badge" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <path d="M32 6 56 30 32 58 8 30Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M32 6v52M8 30h48" stroke="currentColor" stroke-width="1.2" opacity=".6"/>
+            <circle cx="32" cy="30" r="3" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <ul class="facts" id="facts">
+        <li class="reveal"><strong data-count="1998" data-plain="true">1998</strong><span>founded in London</span></li>
+        <li class="reveal"><strong data-count="42">42</strong><span>affiliated associations</span></li>
+        <li class="reveal"><strong data-count="7">7</strong><span>regional chapters</span></li>
+        <li class="reveal"><strong data-count="5800" data-suffix="+">5,800+</strong><span>registered members</span></li>
+        <li class="reveal"><strong data-count="100" data-suffix="%">100%</strong><span>volunteer-run</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <a class="scroll-cue" id="scrollCue" href="#about" aria-label="Scroll down to About">
+    <span class="scroll-cue-label">Scroll</span>
+    <span class="scroll-cue-track" aria-hidden="true"></span>
+  </a>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="section" id="about">
+    <div class="wrap about-grid">
+      <div class="about-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span>01 — About us</p>
+        <h2 class="sec-title">A network of Malaysians who look after each other.</h2>
+        <p class="lead">
+          Rantau UK is a volunteer-run network that connects Malaysians living in Britain:
+          students, families, professionals and the 42 community associations they belong to.
+        </p>
+        <p>
+          We started as six students sharing news by email. Today we link campus societies
+          and regional associations from Aberdeen to Plymouth, run a welfare helpline,
+          match new arrivals with buddies, and throw the biggest Malaysian festival in
+          Europe every summer. Everything we do is run by volunteers, and everyone with a
+          connection to Malaysia is welcome.
+        </p>
+
+        <figure class="meaning">
+          <span class="meaning-word">merantau</span>
+          <blockquote>
+            To leave home to find your way in the world. <em>Anak rantau</em> are the people
+            who do it — and in the UK, there are tens of thousands of us.
+          </blockquote>
+        </figure>
+
+        <p class="about-also">
+          <span>Also known as</span>
+          Rangkaian Anak Rantau Malaysia UK
+        </p>
+      </div>
+
+      <aside class="chapters-card reveal">
+        <div class="cc-head">
+          <h3>Seven chapters, one country</h3>
+          <p>From Aberdeen to Plymouth.</p>
+        </div>
+        <ul class="chapters">
+          <li><span class="chip-dot"></span>London &amp; South East</li>
+          <li><span class="chip-dot"></span>Midlands</li>
+          <li><span class="chip-dot"></span>North West</li>
+          <li><span class="chip-dot"></span>Yorkshire &amp; North East</li>
+          <li><span class="chip-dot"></span>Scotland</li>
+          <li><span class="chip-dot"></span>Wales</li>
+          <li><span class="chip-dot"></span>South West</li>
+        </ul>
+        <div class="cc-foot">
+          <span class="cc-number">42</span>
+          <p>affiliated associations share one network.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section class="section section--tint" id="history">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="eyebrow"><span class="eyebrow-line"></span>02 — History</p>
+        <h2 class="sec-title">From a mailing list to a nationwide network, in 28 years.</h2>
+      </header>
+
+      <ol class="timeline" id="timeline">
+        <span class="timeline-rail" aria-hidden="true"><span class="timeline-rail-fill" id="railFill"></span></span>
+
+        <li class="tl-item reveal">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-year">1998</div>
+          <div class="tl-card">
+            <h3>A kitchen table in Bloomsbury</h3>
+            <p>Six Malaysian postgraduate students start a mailing list to share news about Hari Raya prayers, cheap flights home and spare rooms. One of them suggests the name 'Rantau'.</p>
+          </div>
+        </li>
+
+        <li class="tl-item reveal">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-year">2001</div>
+          <div class="tl-card">
+            <h3>The first Festival Rantau</h3>
+            <p>300 people squeeze into a borrowed church hall in north London for nasi lemak, a karaoke machine and a homemade wau display.</p>
+          </div>
+        </li>
+
+        <li class="tl-item reveal">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-year">2006</div>
+          <div class="tl-card">
+            <h3>From London to the whole UK</h3>
+            <p>Associations in Manchester, Birmingham and Glasgow join. Rantau becomes a network of associations rather than a single club.</p>
+          </div>
+        </li>
+
+        <li class="tl-item reveal">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-year">2012</div>
+          <div class="tl-card">
+            <h3>The welfare desk opens</h3>
+            <p>After helping a student through a family emergency, volunteers set up a helpline and a small hardship fund. Both are still running today.</p>
+          </div>
+        </li>
+
+        <li class="tl-item reveal">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-year">2017</div>
+          <div class="tl-card">
+            <h3>Arrival Buddy scheme</h3>
+            <p>Every new Malaysian student who signs up is paired with someone who has already been through their first British winter.</p>
+          </div>
+        </li>
+
+        <li class="tl-item reveal">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-year">2020</div>
+          <div class="tl-card">
+            <h3>Rantau@Home</h3>
+            <p>With the festival cancelled by the pandemic, the team moves everything online. 9,000 people watch the virtual Malam Rantau from their living rooms.</p>
+          </div>
+        </li>
+
+        <li class="tl-item reveal">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-year">2023</div>
+          <div class="tl-card">
+            <h3>25 years and a bigger field</h3>
+            <p>For its 25th anniversary Festival Rantau moves outdoors to Riverside Fields and welcomes 6,000 visitors.</p>
+          </div>
+        </li>
+
+        <li class="tl-item reveal">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-year">2026</div>
+          <div class="tl-card">
+            <h3>42 associations and counting</h3>
+            <p>Rantau UK now links 42 associations in 7 regional chapters, and is building a new website to welcome the next generation of anak rantau.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ VISION & MISSION ============ -->
+  <section class="section vision" id="vision">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="eyebrow"><span class="eyebrow-line"></span>03 — Vision &amp; mission</p>
+        <h2 class="sec-title">What we are here for.</h2>
+      </header>
+
+      <div class="vm-grid">
+        <article class="vm-card vm-card--dark reveal">
+          <span class="vm-label">Vision</span>
+          <p>A Britain where every Malaysian feels at home, and every home has a little Malaysia in it.</p>
+          <svg class="vm-kite" viewBox="0 0 120 120" aria-hidden="true">
+            <path d="M60 8 108 58 60 112 12 58Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M60 8v104M12 58h96" stroke="currentColor" stroke-width=".9" opacity=".5"/>
+          </svg>
+        </article>
+
+        <article class="vm-card vm-card--light reveal">
+          <span class="vm-label">Mission</span>
+          <p>To connect, support and celebrate Malaysians across the UK, so no one has to find their way alone.</p>
+        </article>
+      </div>
+
+      <ul class="commit-grid">
+        <li class="commit reveal">
+          <span class="commit-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="6" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="18" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.2 7.4 10.9 16M15.8 7.4 13.1 16" stroke="currentColor" stroke-width="1.7"/></svg>
+          </span>
+          <h3>Connect</h3>
+          <p>Link every campus society and regional association into one network.</p>
+        </li>
+        <li class="commit reveal">
+          <span class="commit-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>Support</h3>
+          <p>Make sure no Malaysian in the UK faces a crisis alone.</p>
+        </li>
+        <li class="commit reveal">
+          <span class="commit-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 12 12 21 4 12Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 3v18M4 12h16" stroke="currentColor" stroke-width="1" opacity=".55"/></svg>
+          </span>
+          <h3>Celebrate</h3>
+          <p>Keep every festival, language and tradition of Malaysia alive here.</p>
+        </li>
+        <li class="commit reveal">
+          <span class="commit-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11" stroke="currentColor" stroke-width="1.7"/><path d="M12 11c0-4 3-6 7-6 0 4-3 6-7 6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 15c0-3-2.4-4.5-5.5-4.5C6.5 13.5 9 15 12 15Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>Give back</h3>
+          <p>Help members build careers and contribute in the UK and back home.</p>
+        </li>
+      </ul>
+
+      <div class="values reveal">
+        <span class="values-label">We hold three words close</span>
+        <ul>
+          <li><strong>Muhibbah</strong><span>Goodwill across every race, faith and state.</span></li>
+          <li><strong>Gotong-royong</strong><span>We get things done together, as volunteers.</span></li>
+          <li><strong>Hormat</strong><span>Respect for each other and for our host country.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMMITTEE ============ -->
+  <section class="section section--tint" id="committee">
+    <div class="wrap">
+      <header class="sec-head sec-head--split">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span>04 — Committee</p>
+          <h2 class="sec-title">The people who keep it running.</h2>
+        </div>
+        <p class="sec-side">Elected by member associations at the 2025 AGM. Every role is unpaid.<br /><span class="term-pill">Term 2025–2027</span></p>
+      </header>
+
+      <ul class="people">
+        <li class="person reveal" style="--g1:#F5C400;--g2:#B4182D">
+          <div class="avatar" aria-hidden="true">HI</div>
+          <h3>Haris Iskandar</h3>
+          <p class="role">President</p>
+          <p class="place">Kuala Lumpur → London</p>
+          <p class="bio">Civil engineer, in the UK since 2009. Joined as an Arrival Buddy and never left.</p>
+          <p class="quote">“Every one of us was new here once.”</p>
+        </li>
+        <li class="person reveal" style="--g1:#B4182D;--g2:#0B1033">
+          <div class="avatar" aria-hidden="true">TM</div>
+          <h3>Tan Mei Ling</h3>
+          <p class="role">Vice President</p>
+          <p class="place">Ipoh → Birmingham</p>
+          <p class="bio">Pharmacist and mother of two. Built the Midlands family programme from scratch.</p>
+          <p class="quote">“Our kids should grow up knowing where their kuih comes from.”</p>
+        </li>
+        <li class="person reveal" style="--g1:#0B1033;--g2:#F5C400">
+          <div class="avatar" aria-hidden="true">KR</div>
+          <h3>Kavitha Ramasamy</h3>
+          <p class="role">Secretary-General</p>
+          <p class="place">Klang → Manchester</p>
+          <p class="bio">Solicitor who keeps 42 associations talking to each other.</p>
+          <p class="quote">“A network is only as strong as its group chat.”</p>
+        </li>
+        <li class="person reveal" style="--g1:#F5C400;--g2:#0B1033">
+          <div class="avatar" aria-hidden="true">AZ</div>
+          <h3>Adam Zulkifli</h3>
+          <p class="role">Treasurer</p>
+          <p class="place">Kota Bharu → Glasgow</p>
+          <p class="bio">Accountant and the man behind Scotland's community iftars.</p>
+          <p class="quote">“Every pound we raise goes back to the community.”</p>
+        </li>
+        <li class="person reveal" style="--g1:#B4182D;--g2:#F5C400">
+          <div class="avatar" aria-hidden="true">SK</div>
+          <h3>Siti Hajar Kamal</h3>
+          <p class="role">Students &amp; Youth Director</p>
+          <p class="place">Johor Bahru → Leeds</p>
+          <p class="bio">PhD researcher who now runs the Arrival Buddy scheme she once signed up to.</p>
+          <p class="quote">“Your first winter is easier with a friend.”</p>
+        </li>
+        <li class="person reveal" style="--g1:#0B1033;--g2:#B4182D">
+          <div class="avatar" aria-hidden="true">DW</div>
+          <h3>Daniel Wong Jun Hao</h3>
+          <p class="role">Welfare Director</p>
+          <p class="place">Penang → Cardiff</p>
+          <p class="bio">NHS nurse who organises the volunteer helpline rota.</p>
+          <p class="quote">“Nobody should have to call home at 3am because they had no one here.”</p>
+        </li>
+        <li class="person reveal" style="--g1:#F5C400;--g2:#B4182D">
+          <div class="avatar" aria-hidden="true">AS</div>
+          <h3>Arvin Raj Selvam</h3>
+          <p class="role">Festival Director</p>
+          <p class="place">Melaka → London</p>
+          <p class="bio">Event producer who has run Festival Rantau since 2021.</p>
+          <p class="quote">“If you can smell the satay from the station, we've done our job.”</p>
+        </li>
+        <li class="person reveal" style="--g1:#0B1033;--g2:#F5C400">
+          <div class="avatar" aria-hidden="true">JL</div>
+          <h3>Jessica Anak Linggi</h3>
+          <p class="role">Partnerships &amp; Comms Director</p>
+          <p class="place">Kuching → Bristol</p>
+          <p class="bio">Marketing manager from Sarawak who makes sure East Malaysia is always on the stage.</p>
+          <p class="quote">“Malaysia doesn't stop at the South China Sea.”</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ FESTIVAL ============ -->
+  <section class="section festival" id="festival">
+    <div class="wrap">
+      <header class="sec-head sec-head--split">
+        <div>
+          <p class="eyebrow eyebrow--light"><span class="eyebrow-line"></span>05 — Flagship event</p>
+          <h2 class="sec-title">Festival Rantau 2027</h2>
+          <p class="fest-tagline">A taste of all 13 states, in one London field.</p>
+        </div>
+        <div class="fest-when">
+          <span class="edition">27th edition</span>
+          <strong>Sat 12 – Sun 13 June 2027</strong>
+          <span>11:00–21:00 both days · UK time</span>
+          <span>Riverside Fields, London</span>
+        </div>
+      </header>
+
+      <div class="fest-hero">
+        <div class="fest-media reveal">
+          <img src="assets/night-market.jpg" alt="Food stalls and people at a warm night market under string lights" width="1184" height="880" loading="lazy" />
+          <span class="media-tag">Pasar Malam after dark</span>
+        </div>
+        <div class="fest-intro reveal">
+          <p class="lead">
+            Festival Rantau is the biggest Malaysian festival in Europe. For two days a
+            London field turns into a kampung: a street of food stalls from every state,
+            performers flown in from home, a kids' zone, careers talks and a pasar malam
+            that runs until the lights go down. Everyone is welcome, Malaysian or not.
+          </p>
+          <ul class="fest-stats">
+            <li><strong data-count="7400">7,400</strong><span>visitors in 2026</span></li>
+            <li><strong data-count="58">58</strong><span>food &amp; craft stalls</span></li>
+            <li><strong data-count="31">31</strong><span>performances</span></li>
+            <li><strong data-count="120">120</strong><span>volunteers</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+          <span>Nasi kandar</span><span>·</span><span>Laksa Sarawak</span><span>·</span><span>Satay Kajang</span><span>·</span><span>Cendol</span><span>·</span><span>Roti jala</span><span>·</span><span>Dikir barat</span><span>·</span><span>Wau</span><span>·</span><span>Teh tarik</span><span>·</span>
+          <span>Nasi kandar</span><span>·</span><span>Laksa Sarawak</span><span>·</span><span>Satay Kajang</span><span>·</span><span>Cendol</span><span>·</span><span>Roti jala</span><span>·</span><span>Dikir barat</span><span>·</span><span>Wau</span><span>·</span><span>Teh tarik</span><span>·</span>
+        </div>
+      </div>
+
+      <h3 class="sub-head">What happens on the field</h3>
+      <ul class="highlights">
+        <li class="hl reveal">
+          <h4>Jalan Makan</h4>
+          <p>60 stalls planned for 2027: nasi kandar, laksa Sarawak, satay Kajang, cendol and more.</p>
+        </li>
+        <li class="hl reveal">
+          <h4>Pentas Utama — Main Stage</h4>
+          <p>Dikir barat, sape music, Chinese orchestra, bharatanatyam and Malaysian bands.</p>
+        </li>
+        <li class="hl reveal">
+          <h4>Kampung Kids</h4>
+          <p>Wau-making, congkak and batik painting for under-12s.</p>
+        </li>
+        <li class="hl reveal">
+          <h4>Rantau Talks</h4>
+          <p>Careers, homecoming and founder stories in the talks tent.</p>
+        </li>
+        <li class="hl reveal">
+          <h4>Pasar Malam</h4>
+          <p>From 18:00 the stalls light up for a night market under string lights.</p>
+        </li>
+      </ul>
+
+      <!-- Programme -->
+      <div class="programme" id="programme">
+        <div class="prog-head">
+          <h3 class="sub-head">Programme</h3>
+          <div class="tabs" role="tablist" aria-label="Festival programme">
+            <button class="tab is-active" role="tab" id="tab-sat" aria-selected="true" aria-controls="panel-sat" data-tab="sat">Saturday 12 June</button>
+            <button class="tab" role="tab" id="tab-sun" aria-selected="false" aria-controls="panel-sun" data-tab="sun" tabindex="-1">Sunday 13 June</button>
+          </div>
+        </div>
+
+        <div class="prog-panel is-active" id="panel-sat" role="tabpanel" aria-labelledby="tab-sat" data-panel="sat">
+          <ol>
+            <li><time>11:00</time><span>Gates open and Jalan Makan starts serving</span></li>
+            <li><time>12:00</time><span>Opening ceremony with kompang and silat</span></li>
+            <li><time>14:00</time><span>Rantau Talks: building a career between two countries</span></li>
+            <li><time>16:00</time><span>Sape and dance from Sarawak and Sabah</span></li>
+            <li><time>18:00</time><span>Pasar Malam opens</span></li>
+            <li><time>20:00</time><span>Headline concert</span></li>
+          </ol>
+        </div>
+
+        <div class="prog-panel" id="panel-sun" role="tabpanel" aria-labelledby="tab-sun" data-panel="sun" hidden>
+          <ol>
+            <li><time>11:00</time><span>Gates open — family morning</span></li>
+            <li><time>12:30</time><span>Kampung Kids wau competition</span></li>
+            <li><time>14:00</time><span>Masak-masak: live cooking battle between chapters</span></li>
+            <li><time>16:00</time><span>Chinese orchestra and bharatanatyam</span></li>
+            <li><time>19:30</time><span>Closing lantern walk</span></li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Tickets -->
+      <div class="tickets" id="tickets">
+        <div class="tickets-head">
+          <h3 class="sub-head">Tickets</h3>
+          <p>Prices in pounds. Children under 12 go free.</p>
+        </div>
+        <ul class="ticket-grid">
+          <li class="ticket reveal">
+            <span class="t-type">Early bird<br /><small>until 31 Mar 2027</small></span>
+            <strong class="t-price">£8</strong>
+          </li>
+          <li class="ticket reveal">
+            <span class="t-type">Standard day pass</span>
+            <strong class="t-price">£12</strong>
+          </li>
+          <li class="ticket reveal">
+            <span class="t-type">Family pass<br /><small>2 adults + 3 kids</small></span>
+            <strong class="t-price">£30</strong>
+          </li>
+          <li class="ticket ticket--free reveal">
+            <span class="t-type">Under 12s</span>
+            <strong class="t-price">Free</strong>
+          </li>
+        </ul>
+        <div class="ticket-actions">
+          <button class="btn btn-primary" data-modal="tickets">Get early-bird tickets</button>
+          <button class="btn btn-ghost btn-ghost--light" data-modal="volunteer">Volunteer at the festival</button>
+          <button class="btn btn-ghost btn-ghost--light" data-modal="stall">Apply for a stall</button>
+        </div>
+      </div>
+
+      <!-- Venue illustration -->
+      <div class="venue reveal">
+        <div class="venue-art" aria-hidden="true">
+          <svg viewBox="0 0 360 180" preserveAspectRatio="none">
+            <rect width="360" height="180" fill="#111739"/>
+            <circle cx="180" cy="84" r="58" fill="none" stroke="#F5C400" stroke-width="1.2" stroke-dasharray="4 6" opacity=".65"/>
+            <path d="M18 112 58 86l40 26M286 116l30-24 28 24" stroke="#2b3670" stroke-width="2" fill="none"/>
+            <path d="M18 152h324" stroke="#2b3670" stroke-width="1.5" stroke-dasharray="3 5"/>
+            <rect x="152" y="70" width="56" height="24" rx="3" fill="#1b2352" stroke="#F5C400" stroke-width="1.2"/>
+            <path d="M166 78h28M172 86h16" stroke="#F5C400" stroke-width="1.2" opacity=".55"/>
+            <g fill="#B4182D">
+              <rect x="112" y="116" width="9" height="9" rx="1.5"/>
+              <rect x="130" y="128" width="9" height="9" rx="1.5"/>
+              <rect x="150" y="136" width="9" height="9" rx="1.5"/>
+              <rect x="201" y="136" width="9" height="9" rx="1.5"/>
+              <rect x="221" y="128" width="9" height="9" rx="1.5"/>
+              <rect x="239" y="116" width="9" height="9" rx="1.5"/>
+            </g>
+            <circle cx="180" cy="84" r="3.5" fill="#F5C400"/>
+            <path d="M0 160c50-10 92 6 138 0s66-16 110-10 78 12 112 4v26H0Z" fill="#1b2352"/>
+            <path d="M0 160c50-10 92 6 138 0s66-16 110-10 78 12 112 4" fill="none" stroke="#2b3670" stroke-width="1.2"/>
+          </svg>
+          <span class="venue-flag">Illustrated venue</span>
+        </div>
+        <div class="venue-copy">
+          <h4>Riverside Fields, London</h4>
+          <p>An open field by the river, ten minutes from the station. This is a fictional venue, so the drawing above shows the layout, not a real place.</p>
+          <span class="venue-note">Doors 11:00 · last entry 19:30 · all times UK time</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GET INVOLVED ============ -->
+  <section class="section" id="involved">
+    <div class="wrap">
+      <header class="sec-head">
+        <p class="eyebrow"><span class="eyebrow-line"></span>06 — Get involved</p>
+        <h2 class="sec-title">There is a place for you here.</h2>
+      </header>
+
+      <ul class="involve-grid">
+        <li class="involve reveal" id="join">
+          <h3>Become a member</h3>
+          <p>Free. Event updates and access to the welfare helpline.</p>
+          <a href="#join-form" class="link-arrow">Join now</a>
+        </li>
+        <li class="involve reveal" id="volunteer">
+          <h3>Volunteer</h3>
+          <p>Help at the festival, mentor a student or join the helpline rota.</p>
+          <button class="link-arrow" data-modal="volunteer">Sign up to help</button>
+        </li>
+        <li class="involve reveal" id="affiliate">
+          <h3>Affiliate your association</h3>
+          <p>Campus or regional group? Join the network.</p>
+          <button class="link-arrow" data-modal="affiliate">Send a request</button>
+        </li>
+        <li class="involve reveal" id="partner">
+          <h3>Partner with us</h3>
+          <p>Sponsor the festival or a community programme.</p>
+          <button class="link-arrow" data-modal="partner">Start a talk</button>
+        </li>
+      </ul>
+
+      <div class="join-wrap">
+        <div class="join-copy reveal">
+          <h3>Join Rantau UK — it's free</h3>
+          <p>Tell us your name and email. We send event news and your buddy's details. This form is a demo: it sends nothing and saves nothing.</p>
+          <ul class="join-points">
+            <li>Arrival Buddy for new students</li>
+            <li>Welfare helpline, run by volunteers</li>
+            <li>First news of Festival Rantau</li>
+          </ul>
+        </div>
+
+        <form class="join-form reveal" id="join-form" novalidate>
+          <div class="field">
+            <label for="j-name">Your name</label>
+            <input id="j-name" name="name" type="text" autocomplete="name" placeholder="Siti" required />
+          </div>
+          <div class="field">
+            <label for="j-email">Email</label>
+            <input id="j-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="j-chapter">Your chapter</label>
+            <select id="j-chapter" name="chapter">
+              <option>London &amp; South East</option>
+              <option>Midlands</option>
+              <option>North West</option>
+              <option>Yorkshire &amp; North East</option>
+              <option>Scotland</option>
+              <option>Wales</option>
+              <option>South West</option>
+              <option>Not in the UK yet</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Join the network</button>
+          <p class="form-note">Demo form. No data is sent or stored.</p>
+          <p class="form-msg" role="status" aria-live="polite" hidden></p>
+        </form>
+      </div>
+
+      <ul class="testimonials">
+        <li class="testi reveal">
+          <p>“I landed in Leeds knowing nobody. Within a week my buddy had shown me the halal butcher and the best mamak in town.”</p>
+          <span><strong>Aina, 19</strong> · First-year student, Leeds (fictional)</span>
+        </li>
+        <li class="testi reveal">
+          <p>“Festival Rantau is the one weekend a year my kids hear Bahasa all day. It feels like balik kampung.”</p>
+          <span><strong>Ravi, 42</strong> · Parent, Manchester (fictional)</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="section section--tint" id="contact">
+    <div class="wrap contact-grid">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-line"></span>07 — Contact</p>
+        <h2 class="sec-title">Say hello, or ask for help.</h2>
+        <p class="lead">The helpline is answered by volunteers. If you are in danger, call 999 first.</p>
+
+        <ul class="contact-list">
+          <li><span>General</span><a href="#">hello@rantau-uk.example</a></li>
+          <li><span>Festival</span><a href="#">festival@rantau-uk.example</a></li>
+          <li><span>Helpline</span><a href="#">+44 20 0000 0000 (sample number)</a></li>
+          <li><span>Post</span><p>[Sample] 12 Example Street, London WC1A 0AA</p></li>
+        </ul>
+      </div>
+
+      <aside class="social-card reveal">
+        <h3>Find us</h3>
+        <ul>
+          <li><a href="#">Instagram <span>@rantau_uk_demo</span></a></li>
+          <li><a href="#">TikTok <span>@rantau_uk_demo</span></a></li>
+          <li><a href="#">Facebook <span>Rantau UK (demo)</span></a></li>
+          <li><a href="#">LinkedIn <span>rantau-uk-demo</span></a></li>
+        </ul>
+        <p class="social-note">These are demo handles for a fictional organisation.</p>
+      </aside>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M24 4 41 22 24 44 7 22Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M24 4v40M7 22h34" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+        <path d="M24 12c4 6 4 14 0 22-4-8-4-16 0-22Z" fill="currentColor" opacity=".9"/>
+      </svg>
+      <div>
+        <span class="brand-text">Rantau<span>UK</span></span>
+        <p>Far from home, close at heart.</p>
+      </div>
+    </div>
+
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="#about">About</a>
+      <a href="#history">History</a>
+      <a href="#vision">Vision</a>
+      <a href="#committee">Committee</a>
+      <a href="#festival">Festival</a>
+      <a href="#involved">Get involved</a>
+    </nav>
+
+    <p class="footer-legal">
+      © 2027 Rantau UK — a fictional organisation created for the WEB '26 hackathon. Demo content only.
+      <span class="demo-inline">Demo content — fictional organisation</span>
+    </p>
+  </div>
+</footer>
+
+<!-- Mock modal -->
+<dialog class="modal" id="modal" aria-labelledby="modalTitle">
+  <button class="modal-close" id="modalClose" aria-label="Close">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <p class="modal-kicker" id="modalKicker">Demo form</p>
+  <h2 id="modalTitle">Get early-bird tickets</h2>
+  <p class="modal-sub" id="modalSub">Leave your name and email. This is a demo, so nothing is sent or saved.</p>
+
+  <form id="modalForm" novalidate>
+    <div class="field">
+      <label for="m-name">Your name</label>
+      <input id="m-name" type="text" autocomplete="name" placeholder="Your name" required />
+    </div>
+    <div class="field">
+      <label for="m-email">Email</label>
+      <input id="m-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+    </div>
+    <div class="field">
+      <label for="m-note">Anything we should know?</label>
+      <textarea id="m-note" rows="2" placeholder="Optional"></textarea>
+    </div>
+    <button class="btn btn-primary btn-block" type="submit">Send</button>
+    <p class="form-note">Demo form. No data is sent or stored.</p>
+  </form>
+
+  <div class="modal-success" id="modalSuccess" hidden>
+    <span class="tick" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <h3>Terima kasih!</h3>
+    <p>That worked. This is demo content, so no message was actually sent.</p>
+    <button class="btn btn-ghost" id="modalDone">Close</button>
+  </div>
+</dialog>
+
+<script src="script.js"></script>
+
+<!-- Rantau UK outro: paste after the footer, before </body> -->
+<style>
+#outro{position:relative;height:100vh;overflow:hidden;background:#0B1033;color:#fff;font:1.1rem system-ui,sans-serif;text-align:center}
+#outro .glow{position:absolute;top:50%;left:50%;width:min(60vw,300px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(circle,#ffd36b,#ff6b5e 55%,#7b4dff);filter:blur(28px);opacity:0}
+#outro svg{position:absolute;top:22%;left:calc(50% - 80px);width:160px;z-index:1;transition:transform 2s 2s ease-in,opacity 1s 3s}
+#outro p{position:absolute;bottom:14%;left:0;right:0;margin:0;opacity:0;transition:opacity 1s 3.8s}
+#outro button{margin-top:16px;padding:10px 20px;border:1px solid #fff;border-radius:99px;background:none;color:#fff;font:inherit;cursor:pointer}
+#outro.play .glow{animation:close 4s ease-in-out forwards}
+@keyframes close{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}30%,45%{transform:translate(-50%,-50%) scale(12);opacity:1}100%{transform:translate(-50%,-50%) scale(.5);opacity:1}}
+#outro.play svg{transform:translate(30vw,-60vh) rotate(35deg) scale(.2);opacity:0}
+#outro.play p{opacity:1}
+@media (prefers-reduced-motion:reduce){#outro *{transition:none!important}#outro.play .glow{animation:none!important;opacity:1;transform:translate(-50%,-50%) scale(.5)}}
+</style>
+
+<section id="outro">
+  <div class="glow" aria-hidden="true"></div>
+  <svg viewBox="0 0 200 260" aria-hidden="true">
+    <path d="M100 10 L180 90 L100 190 L20 90Z" fill="#ffd36b"/>
+    <path d="M100 10 L180 90 L100 90Z M100 90 L100 190 L20 90Z" fill="#ff6b5e"/>
+    <path d="M100 10V190 M20 90H180" stroke="#fff" stroke-width="3"/>
+    <path d="M100 190 q-30 20 0 35 t0 33" fill="none" stroke="#fff" stroke-width="2"/>
+  </svg>
+  <p>Far from home, close at heart.<br>
+    <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top</button>
+  </p>
+</section>
+
+<script>
+new IntersectionObserver(([entry]) => {
+  entry.target.classList.toggle('play', entry.intersectionRatio >= 0.6);
+}, { threshold: [0, 0.6] }).observe(document.getElementById('outro'));
+</script>
+</body>
+</html>

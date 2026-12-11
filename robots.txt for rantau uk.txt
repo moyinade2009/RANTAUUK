@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://moyinade2009.github.io/RANTAUUK/sitemap.xml
